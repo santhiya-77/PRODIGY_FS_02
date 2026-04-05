@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EMS - Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <h2>EMS</h2>
+      <span>Admin Panel</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" id="nav-dashboard"  onclick="showSection('dashboard')">📊 Dashboard</a>
+      <a href="#" class="nav-item"        id="nav-employees"  onclick="showSection('employees')">👥 Employees</a>
+      <a href="#" class="nav-item"        id="nav-addEmployee"onclick="showSection('addEmployee')">➕ Add Employee</a>
+    </nav>
+    <div class="sidebar-footer">
+      <span id="adminName">Admin</span>
+      <button class="btn btn-sm btn-danger" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="topbar">
+      <h2 id="pageTitle">Dashboard</h2>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection" class="section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info"><h3 id="totalEmployees">0</h3><p>Total Employees</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info"><h3 id="activeEmployees">0</h3><p>Active</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏖️</div>
+          <div class="stat-info"><h3 id="onLeaveEmployees">0</h3><p>On Leave</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">❌</div>
+          <div class="stat-info"><h3 id="inactiveEmployees">0</h3><p>Inactive</p></div>
+        </div>
+      </div>
+
+      <!-- Recent Employees Table on Dashboard -->
+      <div style="margin-top:28px;">
+        <h3 style="margin-bottom:14px; color:#2d1b69;">Recent Employees</h3>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Name</th><th>Department</th><th>Position</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employees List Section -->
+    <div id="employeesSection" class="section" style="display:none;">
+      <div class="section-header">
+        <div class="filters">
+          <input  type="text"   id="searchInput"      placeholder="Search by name, email, ID..." oninput="searchEmployees()" />
+          <select id="departmentFilter" onchange="renderEmployeeTable()">
+            <option value="">All Departments</option>
+            <option>HR</option><option>Engineering</option><option>Marketing</option>
+            <option>Finance</option><option>Sales</option><option>Operations</option>
+            <option>IT</option><option>Legal</option>
+          </select>
+          <select id="statusFilter" onchange="renderEmployeeTable()">
+            <option value="">All Status</option>
+            <option>Active</option><option>Inactive</option><option>On Leave</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-container" style="margin-top:16px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Position</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="employeeTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- Add / Edit Employee Section -->
+    <div id="addEmployeeSection" class="section" style="display:none;">
+      <div class="form-card">
+        <h3 id="formTitle">Add New Employee</h3>
+        <input type="hidden" id="editEmployeeId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>First Name *</label>
+            <input type="text" id="firstName" placeholder="John" />
+          </div>
+          <div class="form-group">
+            <label>Last Name *</label>
+            <input type="text" id="lastName" placeholder="Doe" />
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="empEmail" placeholder="john@company.com" />
+          </div>
+          <div class="form-group">
+            <label>Phone * (10 digits)</label>
+            <input type="text" id="phone" placeholder="9876543210" maxlength="10" />
+          </div>
+          <div class="form-group">
+            <label>Department *</label>
+            <select id="department">
+              <option value="">Select Department</option>
+              <option>HR</option><option>Engineering</option><option>Marketing</option>
+              <option>Finance</option><option>Sales</option><option>Operations</option>
+              <option>IT</option><option>Legal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Position *</label>
+            <input type="text" id="position" placeholder="Software Engineer" />
+          </div>
+          <div class="form-group">
+            <label>Salary (₹) *</label>
+            <input type="number" id="salary" placeholder="50000" />
+          </div>
+          <div class="form-group">
+            <label>Joining Date *</label>
+            <input type="date" id="joiningDate" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="empStatus">
+              <option>Active</option><option>Inactive</option><option>On Leave</option>
+            </select>
+          </div>
+          <div class="form-group full-span">
+            <label>Address</label>
+            <input type="text" id="address" placeholder="123 Main St, City" />
+          </div>
+        </div>
+        <div id="formError"   class="error-msg"></div>
+        <div id="formSuccess" class="success-msg"></div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+          <button class="btn btn-primary"   onclick="saveEmployee()">Save Employee</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Employee Modal -->
+  <div id="viewModal" class="modal" style="display:none;" onclick="closeModalOutside(event)">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Employee Details</h3>
+        <button onclick="closeModal()" class="close-btn">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="js/employees.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
